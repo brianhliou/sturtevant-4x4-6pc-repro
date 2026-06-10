@@ -1,0 +1,27 @@
+Command:
+cargo run --release --bin solve_v0 -- --board-size 7 --pieces 3 --expect-published --audit
+
+Rust 1v1 solver_v0 timed run
+========================================================================
+instance:                     7x7 / 3pc
+Def 3 included:               no
+move variants:                lock_own_goal=false no_return_to_start=false freeze_goal_triangles=false allow_null_hop=false count_illegal_children=false count_def3_children=false
+Def 3 excluded B non-tip:      default
+states:                       559,352,640
+P1_WIN/P2_WIN/DRAW/ILLEGAL:   279,297,470 / 279,297,470 / 180,860 / 576,840
+side-to-move WIN/LOSS:        315,315,208 / 243,279,732
+start value:                  WIN
+successors generated:         8,160,436,028
+predecessors generated:       8,157,749,124
+queue pops:                   558,594,940
+max queue states:             33,118,815
+initial scan seconds:         160.595
+retrograde seconds:           516.091
+finalize seconds:             0.757
+wall seconds:                 677.443
+states/second:                825,682
+edges/second:                 24,087,909
+published row checked:        yes
+fixed-point audit checked:    yes
+audit seconds:                236.622
+peak rss:                     1.17 GiB

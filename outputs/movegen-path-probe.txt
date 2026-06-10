@@ -1,0 +1,8 @@
+Sturtevant movegen path-specific probe
+========================================================================
+instance:                 4x4 / 6pc
+turn states checked:      3,363,360
+piece-target diffs:       0
+extra fast endpoints:     0
+extra path endpoints:     0
+first diff:               None

@@ -1,0 +1,31 @@
+Sturtevant Def-3 oracle probe
+========================================================================
+instance:                 4x4 / 6pc
+states:                   3,363,360
+P1 goal:                  (7, 10, 11, 13, 14, 15)
+P2 goal:                  (0, 1, 2, 4, 5, 8)
+Def 2:                    387,660
+
+edge_tip
+  raw Def 3 states:       18,300
+  overlap with Def 2:     540
+  Def 3 only:             17,760
+  total illegal:          405,420
+
+own_piece_reachability
+  raw Def 3 states:       351,548
+  overlap with Def 2:     23,112
+  Def 3 only:             328,436
+  total illegal:          716,096
+  diff vs edge/tip:       333,248
+  first diff state:       a=(0, 1, 2, 3, 4, 5) b=(6, 7, 8, 9, 10, 11) turn=0
+                          edge_tip=False own_piece_reachability=True
+
+barrier_reachability
+  raw Def 3 states:       756,064
+  overlap with Def 2:     34,062
+  Def 3 only:             722,002
+  total illegal:          1,109,662
+  diff vs edge/tip:       737,764
+  first diff state:       a=(0, 1, 2, 3, 4, 5) b=(6, 7, 8, 9, 10, 12) turn=0
+                          edge_tip=False barrier_reachability=True

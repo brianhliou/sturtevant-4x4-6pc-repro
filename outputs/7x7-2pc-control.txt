@@ -1,0 +1,33 @@
+[     0.1s] initial_scan: 500,000/2,542,512; queue 3,072; max queue 3,072; peak rss 2.6 MiB
+[     0.2s] initial_scan: 1,000,000/2,542,512; queue 4,705; max queue 4,705; peak rss 3.7 MiB
+[     0.3s] initial_scan: 1,500,000/2,542,512; queue 5,400; max queue 5,400; peak rss 4.6 MiB
+[     0.4s] initial_scan: 2,000,000/2,542,512; queue 5,400; max queue 5,400; peak rss 5.6 MiB
+[     0.5s] initial_scan: 2,500,000/2,542,512; queue 7,926; max queue 7,926; peak rss 6.5 MiB
+[     0.5s] initial_scan: 2,542,512/2,542,512; queue 10,800; max queue 10,800; peak rss 6.7 MiB
+[     0.6s] retrograde_queue: processed 500,000; queue 99,393; max queue 127,404; peak rss 7.1 MiB
+[     0.8s] retrograde_queue: processed 1,000,000; queue 127,501; max queue 156,479; peak rss 7.6 MiB
+[     1.0s] retrograde_queue: processed 1,500,000; queue 150,366; max queue 162,510; peak rss 7.6 MiB
+[     1.2s] retrograde_queue: processed 2,000,000; queue 119,392; max queue 162,510; peak rss 7.6 MiB
+[     1.4s] retrograde_queue: processed 2,500,000; queue 15,572; max queue 162,510; peak rss 7.6 MiB
+[     1.4s] retrograde_queue: processed 2,531,702; queue 0; max queue 162,510; peak rss 7.6 MiB
+Rust 1v1 solver_v0 timed run
+========================================================================
+instance:                     7x7 / 2pc
+states:                       2,542,512
+P1_WIN/P2_WIN/DRAW/ILLEGAL:   1,265,851 / 1,265,851 / 0 / 10,810
+side-to-move WIN/LOSS:        1,421,330 / 1,110,372
+start value:                  WIN
+successors generated:         24,520,708
+predecessors generated:       24,520,708
+queue pops:                   2,531,702
+max queue states:             162,510
+initial scan seconds:         0.480
+retrograde seconds:           0.914
+finalize seconds:             0.003
+wall seconds:                 1.397
+states/second:                1,820,333
+edges/second:                 35,111,609
+published row checked:        yes
+fixed-point audit checked:    yes
+audit seconds:                0.626
+peak rss:                     7.6 MiB

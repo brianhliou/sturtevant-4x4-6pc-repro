@@ -1,0 +1,9 @@
+Rust v0 Sturtevant illegal-count run
+========================================================================
+instance:             4x4 / 6pc
+states:               3,363,360
+Def 2:                387,660
+Def 3 only:           17,760
+total illegal:        405,420
+Def 3 included:       yes
+wall seconds:         0.306

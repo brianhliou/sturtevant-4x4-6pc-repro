@@ -1,0 +1,24 @@
+[package]
+name = "sturtevant-4x4-6pc-repro"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+libc = "0.2"
+
+[lib]
+name = "cc_1v1_v0"
+path = "src/lib.rs"
+
+[[bin]]
+name = "solve_v0"
+path = "src/bin/solve_v0.rs"
+
+[[bin]]
+name = "illegal_counts"
+path = "src/bin/illegal_counts.rs"
+
+[[bin]]
+name = "solve_forward_graph"
+path = "src/bin/solve_forward_graph.rs"

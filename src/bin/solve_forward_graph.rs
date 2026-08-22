@@ -2,11 +2,18 @@ use std::collections::VecDeque;
 use std::time::Instant;
 
 use cc_1v1_v0::{
-    apply_move, legal_moves, value_name, GoalModel, Ranker, RhombusBoard, DRAW, ILLEGAL, LOSS,
-    UNKNOWN, WIN,
+    apply_move, goal_triangle_side, legal_moves_with_rules, value_name, GoalModel, OutsideTransit,
+    Ranker, RhombusBoard, DRAW, ILLEGAL, LOSS, UNKNOWN, WIN,
 };
 
 fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let dump_values = args
+        .windows(2)
+        .find(|window| window[0] == "--dump-values")
+        .map(|window| window[1].clone());
+    let anywhere = args.iter().any(|arg| arg == "--outside-jumps-anywhere");
+    let outside_jumps = anywhere || args.iter().any(|arg| arg == "--outside-jumps");
     let board_size = 4;
     let pieces = 6;
     let board = RhombusBoard { size: board_size };
@@ -15,6 +22,15 @@ fn main() {
         pieces_per_player: pieces,
     };
     let goals = GoalModel::new(board_size, pieces);
+    let transit = if !outside_jumps {
+        OutsideTransit::Off
+    } else if anywhere {
+        OutsideTransit::Anywhere
+    } else {
+        OutsideTransit::GoalAreas {
+            goal_side: goal_triangle_side(pieces),
+        }
+    };
     let states = usize::try_from(ranker.states()).expect("state count fits usize");
     let placements = usize::try_from(ranker.placements()).expect("placement count fits usize");
 
@@ -41,7 +57,7 @@ fn main() {
         }
 
         let mut child_count = 0usize;
-        for child in legal_forward_children(board, ranker, &goals, &state) {
+        for child in legal_forward_children(board, ranker, &goals, &state, transit) {
             child_count += 1;
             forward_edges += 1;
             reverse_degrees[child] += 1;
@@ -63,7 +79,7 @@ fn main() {
             continue;
         }
         let state = ranker.unrank(rank as u128).expect("unrank failed");
-        for child in legal_forward_children(board, ranker, &goals, &state) {
+        for child in legal_forward_children(board, ranker, &goals, &state, transit) {
             let idx = fill[child];
             reverse_edges[idx] = rank as u32;
             fill[child] += 1;
@@ -136,6 +152,7 @@ fn main() {
     println!("Independent forward-graph verifier");
     println!("{}", "=".repeat(72));
     println!("instance:                     {board_size}x{board_size} / {pieces}pc");
+    println!("outside jump transit:         {transit:?}");
     println!(
         "states:                       {}",
         format_number(states as u128)
@@ -174,12 +191,20 @@ fn main() {
     println!("finalize seconds:             {finalize_seconds:.3}");
     println!("wall seconds:                 {wall_seconds:.3}");
     println!("published row target:         1,205,441 / 1,205,441 / 547,058 / 405,420; WIN");
+    let (expected, expected_label) = if outside_jumps {
+        ((1_205_441, 1_205_441, 547_058, 405_420), "matches published row:")
+    } else {
+        (
+            (1_436_159, 1_436_159, 85_622, 405_420),
+            "matches local solve_v0:",
+        )
+    };
     println!(
-        "matches local solve_v0:        {}",
-        if player1_wins == 1_436_159
-            && player2_wins == 1_436_159
-            && draws == 85_622
-            && illegal_count == 405_420
+        "{expected_label}        {}",
+        if player1_wins == expected.0
+            && player2_wins == expected.1
+            && draws == expected.2
+            && illegal_count == expected.3
             && values[start_rank] == WIN
         {
             "yes"
@@ -187,6 +212,10 @@ fn main() {
             "no"
         }
     );
+    if let Some(path) = dump_values {
+        std::fs::write(&path, &values).expect("failed to write values dump");
+        println!("values dumped:                {path}");
+    }
 }
 
 fn legal_forward_children(
@@ -194,9 +223,10 @@ fn legal_forward_children(
     ranker: Ranker,
     goals: &GoalModel,
     state: &cc_1v1_v0::State,
+    transit: OutsideTransit,
 ) -> Vec<usize> {
     let mut out = Vec::new();
-    for mv in legal_moves(board, state).expect("legal moves failed") {
+    for mv in legal_moves_with_rules(board, state, transit).expect("legal moves failed") {
         let child = apply_move(state, mv).expect("apply move failed");
         if !illegal(&child, goals) {
             out.push(usize::try_from(ranker.rank(&child).expect("rank failed")).unwrap());

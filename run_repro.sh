@@ -30,3 +30,16 @@ cargo run --release --bin solve_v0 -- \
 echo
 echo "== Independent forward-graph verifier: 4x4 / 6pc + Def 3 =="
 cargo run --release --bin solve_forward_graph
+
+echo
+echo "== Outside-jump transit variant: 4x4 / 6pc + Def 3 =="
+cargo run --release --bin solve_v0 -- \
+  --board-size 4 \
+  --pieces 6 \
+  --include-def3 \
+  --outside-jumps \
+  --audit
+
+echo
+echo "== Outside-jump transit variant, independent verifier =="
+cargo run --release --bin solve_forward_graph -- --outside-jumps

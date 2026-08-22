@@ -1,0 +1,25 @@
+Rust 1v1 solver_v0 timed run
+========================================================================
+instance:                     4x4 / 6pc
+Def 3 included:               yes
+move variants:                lock_own_goal=false no_return_to_start=false freeze_goal_triangles=false allow_null_hop=false count_illegal_children=false count_def3_children=false outside_jump_transit=true
+outside transit mode:         goal areas (side 3)
+Def 3 excluded B non-tip:      default
+states:                       3,363,360
+P1_WIN/P2_WIN/DRAW/ILLEGAL:   1,431,719 / 1,431,719 / 94,502 / 405,420
+side-to-move WIN/LOSS:        1,762,922 / 1,100,516
+start value:                  LOSS
+successors generated:         26,032,980
+predecessors generated:       25,082,396
+queue pops:                   2,863,438
+max queue states:             802,802
+initial scan seconds:         1.543
+retrograde seconds:           3.155
+finalize seconds:             0.007
+wall seconds:                 4.705
+states/second:                714,899
+edges/second:                 10,864,830
+published row checked:        no
+fixed-point audit checked:    yes
+audit seconds:                2.301
+peak rss:                     14.2 MiB

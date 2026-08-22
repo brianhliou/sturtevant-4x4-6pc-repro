@@ -2,8 +2,8 @@ use std::env;
 use std::time::Instant;
 
 use cc_1v1_v0::{
-    audit_solution_with_rules, solve_with_rules_and_progress, value_name, RuleSet, SolveProgress,
-    SolveResult, WIN,
+    audit_solution_with_rules, export_values_csv, solve_with_rules_and_progress, value_name,
+    RuleSet, SolveProgress, SolveResult, WIN,
 };
 
 fn main() {
@@ -28,6 +28,13 @@ fn main() {
     });
     rules.count_illegal_children = args.iter().any(|arg| arg == "--count-illegal-children");
     rules.count_def3_children = args.iter().any(|arg| arg == "--count-def3-children");
+    rules.outside_jump_transit = args.iter().any(|arg| arg == "--outside-jumps")
+        || args.iter().any(|arg| arg == "--outside-jumps-anywhere");
+    rules.outside_transit_anywhere = args.iter().any(|arg| arg == "--outside-jumps-anywhere");
+    rules.outside_transit_goal_side = option_usize(&args, "--outside-goal-side").map(|g| {
+        u8::try_from(g).expect("--outside-goal-side must fit in u8")
+    });
+    let dump_values = option_string(&args, "--dump-values");
 
     let result =
         solve_with_rules_and_progress(board_size, pieces, rules, progress_interval, |event| {
@@ -62,13 +69,30 @@ fn main() {
         if include_def3 { "yes" } else { "no" }
     );
     println!(
-        "move variants:                lock_own_goal={} no_return_to_start={} freeze_goal_triangles={} allow_null_hop={} count_illegal_children={} count_def3_children={}",
+        "move variants:                lock_own_goal={} no_return_to_start={} freeze_goal_triangles={} allow_null_hop={} count_illegal_children={} count_def3_children={} outside_jump_transit={}",
         rules.lock_own_goal,
         rules.no_return_to_start,
         rules.freeze_goal_triangles,
         rules.allow_null_hop,
         rules.count_illegal_children,
-        rules.count_def3_children
+        rules.count_def3_children,
+        rules.outside_jump_transit
+    );
+    println!(
+        "outside transit mode:         {}",
+        if !rules.outside_jump_transit {
+            "off".to_string()
+        } else if rules.outside_transit_anywhere {
+            "anywhere (full adjacency ring)".to_string()
+        } else {
+            format!(
+                "goal areas (side {})",
+                rules
+                    .outside_transit_goal_side
+                    .map(usize::from)
+                    .unwrap_or_else(|| cc_1v1_v0::goal_triangle_side(pieces))
+            )
+        }
     );
     println!(
         "Def 3 excluded B non-tip:      {}",
@@ -149,6 +173,15 @@ fn main() {
     if let Some(audit_seconds) = audit_seconds {
         println!("audit seconds:                {audit_seconds:.3}");
     }
+    if let Some(path) = dump_values {
+        std::fs::write(&path, &result.values).expect("failed to write values dump");
+        println!("values dumped:                {path}");
+    }
+    if let Some(path) = option_string(&args, "--dump-csv") {
+        export_values_csv(board_size, pieces, &result.values, &path)
+            .expect("failed to write csv dump");
+        println!("csv dumped:                   {path}");
+    }
     println!(
         "peak rss:                     {}",
         peak_rss_bytes()
@@ -161,6 +194,12 @@ fn option_usize(args: &[String], flag: &str) -> Option<usize> {
     args.windows(2)
         .find(|window| window[0] == flag)
         .map(|window| window[1].parse().expect("invalid integer argument"))
+}
+
+fn option_string(args: &[String], flag: &str) -> Option<String> {
+    args.windows(2)
+        .find(|window| window[0] == flag)
+        .map(|window| window[1].clone())
 }
 
 fn assert_published(board_size: usize, pieces: usize, include_def3: bool, result: &SolveResult) {

@@ -328,3 +328,7 @@ The most useful comparison points, in order:
 3. The original source code, run output, or implementation notes for the
    `4x4 / 6-piece` row, especially around terminal-state handling, Def 3, and
    illegal-state propagation.
+
+## License
+
+MIT.

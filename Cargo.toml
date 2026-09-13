@@ -3,6 +3,7 @@ name = "sturtevant-4x4-6pc-repro"
 version = "0.1.0"
 edition = "2021"
 publish = false
+license = "MIT"
 
 [dependencies]
 libc = "0.2"
